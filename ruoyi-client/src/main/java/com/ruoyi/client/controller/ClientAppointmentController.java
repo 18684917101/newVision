@@ -1,6 +1,16 @@
 package com.ruoyi.client.controller;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,8 +23,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.AppointmentRecord;
+import com.ruoyi.common.core.domain.entity.CustomerAccount;
 import com.ruoyi.common.core.domain.entity.DoctorScheduleSlot;
 import com.ruoyi.system.service.IAppointmentRecordService;
+import com.ruoyi.system.service.ICustomerAccountService;
 import com.ruoyi.system.service.IDoctorScheduleSlotService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -30,11 +42,16 @@ import io.swagger.annotations.ApiParam;
 @RequestMapping("/c/appointment")
 public class ClientAppointmentController extends BaseController
 {
+    private static final Logger log = LoggerFactory.getLogger(ClientAppointmentController.class);
+    
     @Autowired
     private IAppointmentRecordService appointmentRecordService;
 
     @Autowired
     private IDoctorScheduleSlotService doctorScheduleSlotService;
+
+    @Autowired
+    private ICustomerAccountService customerAccountService;
 
     /**
      * 获取我的预约记录列表
@@ -43,16 +60,38 @@ public class ClientAppointmentController extends BaseController
     @GetMapping("/my")
     public AjaxResult getMyAppointments()
     {
-        // TODO: 根据当前登录用户的微信OpenID查询绑定的就诊人预约记录
-        String currentOpenId = getCurrentUserOpenId();
-        if (currentOpenId == null)
+        try
         {
-            return error("请先进行微信授权登录");
-        }
+            String currentOpenId = getCurrentUserOpenId();
+            if (currentOpenId == null)
+            {
+                return error("请先进行微信授权登录");
+            }
 
-        // 这里需要根据OpenID查找绑定的就诊人ID列表，然后查询预约记录
-        // 暂时返回空列表，需要实现微信用户与就诊人的绑定关系
-        return success("功能开发中，需要先实现微信用户与就诊人的绑定关系");
+            // 根据微信OpenID查询绑定的就诊人列表
+            List<CustomerAccount> customerAccounts = customerAccountService.selectCustomerAccountListByWechatOpenid(currentOpenId);
+            if (customerAccounts == null || customerAccounts.isEmpty())
+            {
+                log.info("微信用户 {} 暂无绑定的就诊人", currentOpenId);
+                return success(Collections.emptyList());
+            }
+
+            // 提取就诊人ID列表
+            List<Long> customerAccountIds = customerAccounts.stream()
+                    .map(CustomerAccount::getId)
+                    .collect(Collectors.toList());
+
+            // 根据就诊人ID列表查询预约记录
+            List<AppointmentRecord> appointmentRecords = appointmentRecordService.selectAppointmentRecordByCustomerIds(customerAccountIds);
+            
+            log.info("微信用户 {} 查询到 {} 条预约记录", currentOpenId, appointmentRecords.size());
+            return success(appointmentRecords);
+        }
+        catch (Exception e)
+        {
+            log.error("获取我的预约记录失败，微信OpenID: {}", getCurrentUserOpenId(), e);
+            return error("获取预约记录失败：" + e.getMessage());
+        }
     }
 
     /**
@@ -117,6 +156,7 @@ public class ClientAppointmentController extends BaseController
         }
         catch (Exception e)
         {
+            log.error("创建预约失败，预约信息: {}", appointmentRecord, e);
             return error(e.getMessage());
         }
     }
@@ -141,6 +181,7 @@ public class ClientAppointmentController extends BaseController
         }
         catch (Exception e)
         {
+            log.error("取消预约失败，预约ID: {}, 取消原因: {}", id, appointmentRecord.getCancelReason(), e);
             return error(e.getMessage());
         }
     }
@@ -157,16 +198,54 @@ public class ClientAppointmentController extends BaseController
     }
 
     /**
-     * 根据医生ID获取可用号源
+     * 根据医生ID和日期获取可用号源
      */
-    @ApiOperation("根据医生ID获取可用号源")
-    @GetMapping("/slots/doctor/{doctorId}")
-    public AjaxResult getSlotsByDoctorId(@ApiParam("医生ID") @PathVariable Long doctorId)
+    @ApiOperation("根据医生ID和日期获取可用号源")
+    @GetMapping("/slots/doctor/{doctorId}/{date}")
+    public AjaxResult getSlotsByDoctorIdAndDate(@ApiParam("医生ID") @PathVariable Long doctorId,
+                                               @ApiParam("日期(yyyy-MM-dd)") @PathVariable String date)
     {
-        DoctorScheduleSlot query = new DoctorScheduleSlot();
-        query.setDoctorId(doctorId);
-        List<DoctorScheduleSlot> list = doctorScheduleSlotService.selectAvailableSlots(query);
-        return success(list);
+        try
+        {
+            // 解析日期参数
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date targetDate = sdf.parse(date);
+            
+            // 计算当天的开始和结束时间
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(targetDate);
+            calendar.set(Calendar.HOUR_OF_DAY, 0);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            Date startTime = calendar.getTime();
+            
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+            Date endTime = calendar.getTime();
+            
+            // 构建查询条件
+            DoctorScheduleSlot query = new DoctorScheduleSlot();
+            query.setDoctorId(doctorId);
+            
+            // 使用params传递时间范围参数
+            Map<String, Object> params = new HashMap<>();
+            params.put("queryStartTime", startTime);
+            params.put("queryEndTime", endTime);
+            query.setParams(params);
+            
+            List<DoctorScheduleSlot> list = doctorScheduleSlotService.selectAvailableSlots(query);
+            return success(list);
+        }
+        catch (ParseException e)
+        {
+            log.error("日期格式解析错误，输入日期: {}", date, e);
+            return error("日期格式错误，请使用 yyyy-MM-dd 格式");
+        }
+        catch (Exception e)
+        {
+            log.error("查询医生号源失败，医生ID: {}, 日期: {}", doctorId, date, e);
+            return error("查询失败：" + e.getMessage());
+        }
     }
 
     /**

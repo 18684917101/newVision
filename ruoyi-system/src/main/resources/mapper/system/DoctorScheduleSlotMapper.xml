@@ -98,11 +98,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="slotType != null and slotType != ''">
             AND slot_type = #{slotType}
         </if>
-        <if test="params.beginTime != null and params.beginTime != ''">
-            AND start_time &gt;= #{params.beginTime}
+        <if test="params.queryStartTime != null">
+            AND start_time &gt;= #{params.queryStartTime}
         </if>
-        <if test="params.endTime != null and params.endTime != ''">
-            AND end_time &lt;= #{params.endTime}
+        <if test="params.queryEndTime != null">
+            AND start_time &lt; #{params.queryEndTime}
         </if>
         order by start_time asc
     </select>

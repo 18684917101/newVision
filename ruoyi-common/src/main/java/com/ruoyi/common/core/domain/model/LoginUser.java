@@ -61,6 +61,9 @@ public class LoginUser implements UserDetails
      */
     private String os;
 
+
+    private String openId;
+
     /**
      * 权限列表
      */
@@ -87,6 +90,14 @@ public class LoginUser implements UserDetails
         this.deptId = deptId;
         this.user = user;
         this.permissions = permissions;
+    }
+
+    public String getOpenId() {
+        return openId;
+    }
+
+    public void setOpenId(String openId) {
+        this.openId = openId;
     }
 
     public Long getUserId()

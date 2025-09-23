@@ -79,6 +79,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where wechat_openid = #{wechatOpenid} and enabled = 1 limit 1
     </select>
 
+    <select id="selectCustomerAccountListByWechatOpenid" parameterType="String" resultMap="CustomerAccountResult">
+        <include refid="selectCustomerAccountVo"/>
+        where wechat_openid = #{wechatOpenid} and enabled = 1
+        order by create_time desc
+    </select>
+
     <select id="selectCustomerAccountByCardNo" parameterType="String" resultMap="CustomerAccountResult">
         <include refid="selectCustomerAccountVo"/>
         where card_no = #{cardNo} and enabled = 1 limit 1

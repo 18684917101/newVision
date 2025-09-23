@@ -113,7 +113,6 @@ public class AppointmentRecord extends BaseEntity
     }
 
     @Xss(message = "预约单号不能包含脚本字符")
-    @NotBlank(message = "预约单号不能为空")
     @Size(min = 0, max = 32, message = "预约单号长度不能超过32个字符")
     public String getAppointmentNo()
     {
@@ -125,7 +124,7 @@ public class AppointmentRecord extends BaseEntity
         this.appointmentNo = appointmentNo;
     }
 
-    @NotNull(message = "号源ID不能为空")
+
     public Long getScheduleId()
     {
         return scheduleId;
@@ -136,7 +135,7 @@ public class AppointmentRecord extends BaseEntity
         this.scheduleId = scheduleId;
     }
 
-    @NotNull(message = "医生ID不能为空")
+
     public Long getDoctorId()
     {
         return doctorId;

@@ -44,6 +44,14 @@ public interface CustomerAccountMapper
     public CustomerAccount selectCustomerAccountByWechatOpenid(String wechatOpenid);
 
     /**
+     * 通过微信OpenID查询就诊人列表
+     * 
+     * @param wechatOpenid 微信OpenID
+     * @return 就诊人信息集合信息
+     */
+    public List<CustomerAccount> selectCustomerAccountListByWechatOpenid(String wechatOpenid);
+
+    /**
      * 通过就诊卡号查询就诊人
      * 
      * @param cardNo 就诊卡号

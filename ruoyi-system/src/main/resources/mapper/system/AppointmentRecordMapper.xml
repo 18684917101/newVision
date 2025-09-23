@@ -96,6 +96,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by ar.create_time desc
     </select>
 
+    <select id="selectAppointmentRecordByCustomerIds" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where ar.customer_account_id in
+        <foreach collection="customerAccountIds" item="customerId" open="(" separator="," close=")">
+            #{customerId}
+        </foreach>
+        order by ar.create_time desc
+    </select>
+
     <select id="selectAppointmentRecordByScheduleId" parameterType="Long" resultMap="AppointmentRecordResult">
         <include refid="selectAppointmentRecordVo"/>
         where ar.schedule_id = #{scheduleId}

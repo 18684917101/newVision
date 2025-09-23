@@ -44,6 +44,14 @@ public interface AppointmentRecordMapper
     public List<AppointmentRecord> selectAppointmentRecordByCustomerId(Long customerAccountId);
 
     /**
+     * 根据就诊人ID列表查询预约记录列表
+     * 
+     * @param customerAccountIds 就诊人ID列表
+     * @return 预约记录信息集合
+     */
+    public List<AppointmentRecord> selectAppointmentRecordByCustomerIds(@Param("customerAccountIds") List<Long> customerAccountIds);
+
+    /**
      * 根据号源ID查询预约记录列表
      * 
      * @param scheduleId 号源ID

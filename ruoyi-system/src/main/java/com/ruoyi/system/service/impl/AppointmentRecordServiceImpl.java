@@ -1,6 +1,7 @@
 package com.ruoyi.system.service.impl;
 
 import java.util.List;
+import java.util.Collections;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,6 +73,22 @@ public class AppointmentRecordServiceImpl implements IAppointmentRecordService
     public List<AppointmentRecord> selectAppointmentRecordByCustomerId(Long customerAccountId)
     {
         return appointmentRecordMapper.selectAppointmentRecordByCustomerId(customerAccountId);
+    }
+
+    /**
+     * 根据就诊人ID列表查询预约记录列表
+     * 
+     * @param customerAccountIds 就诊人ID列表
+     * @return 预约记录信息集合
+     */
+    @Override
+    public List<AppointmentRecord> selectAppointmentRecordByCustomerIds(List<Long> customerAccountIds)
+    {
+        if (customerAccountIds == null || customerAccountIds.isEmpty()) 
+        {
+            return Collections.emptyList();
+        }
+        return appointmentRecordMapper.selectAppointmentRecordByCustomerIds(customerAccountIds);
     }
 
     /**

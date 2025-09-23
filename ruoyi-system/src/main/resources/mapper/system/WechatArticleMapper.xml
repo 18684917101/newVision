@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.ruoyi.system.mapper.WechatArticleMapper">
+    
+    <resultMap type="WechatArticle" id="WechatArticleResult">
+        <id property="articleId" column="article_id" />
+        <result property="title" column="title" />
+        <result property="author" column="author" />
+        <result property="summary" column="summary" />
+        <result property="content" column="content" />
+        <result property="coverImage" column="cover_image" />
+        <result property="originalUrl" column="original_url" />
+        <result property="publishTime" column="publish_time" />
+        <result property="readCount" column="read_count" />
+        <result property="likeCount" column="like_count" />
+        <result property="category" column="category" />
+        <result property="orderNum" column="order_num" />
+        <result property="status" column="status" />
+        <result property="remark" column="remark" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectWechatArticleVo">
+        select article_id, title, author, summary, content, cover_image, original_url, 
+               publish_time, read_count, like_count, category, order_num, status, 
+               remark, create_by, create_time, update_by, update_time 
+        from wechat_article
+    </sql>
+
+    <select id="selectWechatArticleList" parameterType="WechatArticle" resultMap="WechatArticleResult">
+        <include refid="selectWechatArticleVo"/>
+        <where>  
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="author != null and author != ''"> and author like concat('%', #{author}, '%')</if>
+            <if test="category != null and category != ''"> and category = #{category}</if>
+            <if test="status != null"> and status = #{status}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+                and date_format(publish_time,'%y%m%d') &gt;= date_format(#{params.beginTime},'%y%m%d')
+            </if>
+            <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+                and date_format(publish_time,'%y%m%d') &lt;= date_format(#{params.endTime},'%y%m%d')
+            </if>
+        </where>
+        order by order_num asc, publish_time desc
+    </select>
+
+    <select id="selectLatestPublishedArticles" resultMap="WechatArticleResult">
+        <include refid="selectWechatArticleVo"/>
+        where status = 1
+        order by publish_time desc, order_num asc
+        limit #{limit}
+    </select>
+    
+    <select id="selectWechatArticleByArticleId" parameterType="Long" resultMap="WechatArticleResult">
+        <include refid="selectWechatArticleVo"/>
+        where article_id = #{articleId}
+    </select>
+
+    <select id="checkTitleUnique" resultMap="WechatArticleResult">
+        <include refid="selectWechatArticleVo"/>
+        where title = #{title}
+        limit 1
+    </select>
+
+    <select id="countByCategory" resultType="int">
+        select count(*) from wechat_article 
+        where category = #{category} and status = 1
+    </select>
+        
+    <insert id="insertWechatArticle" parameterType="WechatArticle" useGeneratedKeys="true" keyProperty="articleId">
+        insert into wechat_article
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="author != null and author != ''">author,</if>
+            <if test="summary != null and summary != ''">summary,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="coverImage != null and coverImage != ''">cover_image,</if>
+            <if test="originalUrl != null and originalUrl != ''">original_url,</if>
+            <if test="publishTime != null">publish_time,</if>
+            <if test="readCount != null">read_count,</if>
+            <if test="likeCount != null">like_count,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="orderNum != null">order_num,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="author != null and author != ''">#{author},</if>
+            <if test="summary != null and summary != ''">#{summary},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="coverImage != null and coverImage != ''">#{coverImage},</if>
+            <if test="originalUrl != null and originalUrl != ''">#{originalUrl},</if>
+            <if test="publishTime != null">#{publishTime},</if>
+            <if test="readCount != null">#{readCount},</if>
+            <if test="likeCount != null">#{likeCount},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateWechatArticle" parameterType="WechatArticle">
+        update wechat_article
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="author != null and author != ''">author = #{author},</if>
+            <if test="summary != null and summary != ''">summary = #{summary},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="coverImage != null and coverImage != ''">cover_image = #{coverImage},</if>
+            <if test="originalUrl != null and originalUrl != ''">original_url = #{originalUrl},</if>
+            <if test="publishTime != null">publish_time = #{publishTime},</if>
+            <if test="readCount != null">read_count = #{readCount},</if>
+            <if test="likeCount != null">like_count = #{likeCount},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="orderNum != null">order_num = #{orderNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where article_id = #{articleId}
+    </update>
+
+    <delete id="deleteWechatArticleByArticleId" parameterType="Long">
+        delete from wechat_article where article_id = #{articleId}
+    </delete>
+
+    <delete id="deleteWechatArticleByArticleIds" parameterType="String">
+        delete from wechat_article where article_id in 
+        <foreach item="articleId" collection="array" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+</mapper>
