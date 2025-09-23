@@ -194,14 +194,6 @@ public class CustomerAccount extends BaseEntity
     }
 
     /**
-     * 是否启用
-     */
-    public boolean isEnabled()
-    {
-        return enabled != null && enabled == 1;
-    }
-
-    /**
      * 脱敏显示证件号
      */
     public String getMaskedIdNo()

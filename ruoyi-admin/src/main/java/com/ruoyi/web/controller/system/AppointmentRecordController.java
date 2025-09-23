@@ -52,16 +52,16 @@ public class AppointmentRecordController extends BaseController
     /**
      * 导出预约记录列表
      */
-    @ApiOperation("导出预约记录列表")
-    @PreAuthorize("@ss.hasPermi('system:appointment:export')")
-    @Log(title = "预约记录", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, AppointmentRecord appointmentRecord)
-    {
-        List<AppointmentRecord> list = appointmentRecordService.selectAppointmentRecordList(appointmentRecord);
-        ExcelUtil<AppointmentRecord> util = new ExcelUtil<AppointmentRecord>(AppointmentRecord.class);
-        util.exportExcel(response, list, "预约记录数据");
-    }
+//    @ApiOperation("导出预约记录列表")
+//    @PreAuthorize("@ss.hasPermi('system:appointment:export')")
+//    @Log(title = "预约记录", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export")
+//    public void export(HttpServletResponse response, AppointmentRecord appointmentRecord)
+//    {
+//        List<AppointmentRecord> list = appointmentRecordService.selectAppointmentRecordList(appointmentRecord);
+//        ExcelUtil<AppointmentRecord> util = new ExcelUtil<AppointmentRecord>(AppointmentRecord.class);
+//        util.exportExcel(response, list, "预约记录数据");
+//    }
 
     /**
      * 获取预约记录详细信息
@@ -148,38 +148,38 @@ public class AppointmentRecordController extends BaseController
         return toAjax(appointmentRecordService.deleteAppointmentRecordByIds(ids));
     }
 
-    /**
-     * 根据预约单号查询预约记录
-     */
-    @ApiOperation("根据预约单号查询预约记录")
-    @PreAuthorize("@ss.hasPermi('system:appointment:query')")
-    @GetMapping("/no/{appointmentNo}")
-    public AjaxResult getByNo(@PathVariable("appointmentNo") String appointmentNo)
-    {
-        return success(appointmentRecordService.selectAppointmentRecordByNo(appointmentNo));
-    }
-
-    /**
-     * 根据就诊人ID查询预约记录
-     */
-    @ApiOperation("根据就诊人ID查询预约记录")
-    @PreAuthorize("@ss.hasPermi('system:appointment:query')")
-    @GetMapping("/customer/{customerAccountId}")
-    public AjaxResult getByCustomerId(@PathVariable("customerAccountId") Long customerAccountId)
-    {
-        List<AppointmentRecord> list = appointmentRecordService.selectAppointmentRecordByCustomerId(customerAccountId);
-        return success(list);
-    }
-
-    /**
-     * 根据医生ID查询预约记录
-     */
-    @ApiOperation("根据医生ID查询预约记录")
-    @PreAuthorize("@ss.hasPermi('system:appointment:query')")
-    @GetMapping("/doctor/{doctorId}")
-    public AjaxResult getByDoctorId(@PathVariable("doctorId") Long doctorId)
-    {
-        List<AppointmentRecord> list = appointmentRecordService.selectAppointmentRecordByDoctorId(doctorId);
-        return success(list);
-    }
+//    /**
+//     * 根据预约单号查询预约记录
+//     */
+//    @ApiOperation("根据预约单号查询预约记录")
+//    @PreAuthorize("@ss.hasPermi('system:appointment:query')")
+//    @GetMapping("/no/{appointmentNo}")
+//    public AjaxResult getByNo(@PathVariable("appointmentNo") String appointmentNo)
+//    {
+//        return success(appointmentRecordService.selectAppointmentRecordByNo(appointmentNo));
+//    }
+//
+//    /**
+//     * 根据就诊人ID查询预约记录
+//     */
+//    @ApiOperation("根据就诊人ID查询预约记录")
+//    @PreAuthorize("@ss.hasPermi('system:appointment:query')")
+//    @GetMapping("/customer/{customerAccountId}")
+//    public AjaxResult getByCustomerId(@PathVariable("customerAccountId") Long customerAccountId)
+//    {
+//        List<AppointmentRecord> list = appointmentRecordService.selectAppointmentRecordByCustomerId(customerAccountId);
+//        return success(list);
+//    }
+//
+//    /**
+//     * 根据医生ID查询预约记录
+//     */
+//    @ApiOperation("根据医生ID查询预约记录")
+//    @PreAuthorize("@ss.hasPermi('system:appointment:query')")
+//    @GetMapping("/doctor/{doctorId}")
+//    public AjaxResult getByDoctorId(@PathVariable("doctorId") Long doctorId)
+//    {
+//        List<AppointmentRecord> list = appointmentRecordService.selectAppointmentRecordByDoctorId(doctorId);
+//        return success(list);
+//    }
 }

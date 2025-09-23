@@ -70,12 +70,7 @@ public class CustomerAccountController extends BaseController
         return success(message);
     }
 
-    @PostMapping("/importTemplate")
-    public void importTemplate(HttpServletResponse response)
-    {
-        ExcelUtil<CustomerAccount> util = new ExcelUtil<CustomerAccount>(CustomerAccount.class);
-        util.importTemplateExcel(response, "就诊人数据");
-    }
+
 
     /**
      * 根据就诊人编号获取详细信息
