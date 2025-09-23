@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.AppointmentRecordMapper">
+
+    <resultMap type="AppointmentRecord" id="AppointmentRecordResult">
+        <id     property="id"                     column="id"                       />
+        <result property="appointmentNo"          column="appointment_no"           />
+        <result property="scheduleId"             column="schedule_id"              />
+        <result property="doctorId"               column="doctor_id"                />
+        <result property="doctorName"             column="doctor_name"              />
+        <result property="departmentId"           column="department_id"            />
+        <result property="departmentName"         column="department_name"          />
+        <result property="customerAccountId"      column="customer_account_id"      />
+        <result property="customerAccountName"    column="customer_account_name"    />
+        <result property="status"                 column="status"                   />
+        <result property="paymentStatus"          column="payment_status"           />
+        <result property="appointmentFee"         column="appointment_fee"          />
+        <result property="cancelTime"             column="cancel_time"              />
+        <result property="cancelReason"           column="cancel_reason"            />
+        <result property="visitTime"              column="visit_time"               />
+        <result property="appointmentStartTime"   column="appointment_start_time"   />
+        <result property="appointmentEndTime"     column="appointment_end_time"     />
+        <result property="roomNo"                 column="room_no"                  />
+        <result property="remark"                 column="remark"                   />
+        <result property="createBy"               column="create_by"                />
+        <result property="createTime"             column="create_time"              />
+        <result property="updateBy"               column="update_by"                />
+        <result property="updateTime"             column="update_time"              />
+    </resultMap>
+
+    <sql id="selectAppointmentRecordVo">
+        select ar.id, ar.appointment_no, ar.schedule_id, ar.doctor_id, ar.department_id, 
+               ar.customer_account_id, ar.customer_account_name, ar.status, ar.payment_status,
+               ar.appointment_fee, ar.cancel_time, ar.cancel_reason, ar.visit_time, ar.remark,
+               ar.create_by, ar.create_time, ar.update_by, ar.update_time,
+               dss.start_time as appointment_start_time, dss.end_time as appointment_end_time,
+               dss.doctor_name, dss.department_name, dss.room_no
+        from appointment_record ar
+        left join doctor_schedule_slot dss on ar.schedule_id = dss.id
+    </sql>
+
+    <select id="selectAppointmentRecordList" parameterType="AppointmentRecord" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where 1=1
+        <if test="id != null and id != 0">
+            AND ar.id = #{id}
+        </if>
+        <if test="appointmentNo != null and appointmentNo != ''">
+            AND ar.appointment_no like concat('%', #{appointmentNo}, '%')
+        </if>
+        <if test="scheduleId != null and scheduleId != 0">
+            AND ar.schedule_id = #{scheduleId}
+        </if>
+        <if test="doctorId != null and doctorId != 0">
+            AND ar.doctor_id = #{doctorId}
+        </if>
+        <if test="departmentId != null and departmentId != 0">
+            AND ar.department_id = #{departmentId}
+        </if>
+        <if test="customerAccountId != null and customerAccountId != 0">
+            AND ar.customer_account_id = #{customerAccountId}
+        </if>
+        <if test="customerAccountName != null and customerAccountName != ''">
+            AND ar.customer_account_name like concat('%', #{customerAccountName}, '%')
+        </if>
+        <if test="status != null and status != ''">
+            AND ar.status = #{status}
+        </if>
+        <if test="paymentStatus != null and paymentStatus != ''">
+            AND ar.payment_status = #{paymentStatus}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+            AND date_format(ar.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+            AND date_format(ar.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        order by ar.create_time desc
+    </select>
+
+    <select id="selectAppointmentRecordById" parameterType="Long" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where ar.id = #{id}
+    </select>
+
+    <select id="selectAppointmentRecordByNo" parameterType="String" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where ar.appointment_no = #{appointmentNo}
+    </select>
+
+    <select id="selectAppointmentRecordByCustomerId" parameterType="Long" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where ar.customer_account_id = #{customerAccountId}
+        order by ar.create_time desc
+    </select>
+
+    <select id="selectAppointmentRecordByScheduleId" parameterType="Long" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where ar.schedule_id = #{scheduleId}
+        order by ar.create_time desc
+    </select>
+
+    <select id="selectAppointmentRecordByDoctorId" parameterType="Long" resultMap="AppointmentRecordResult">
+        <include refid="selectAppointmentRecordVo"/>
+        where ar.doctor_id = #{doctorId}
+        order by ar.create_time desc
+    </select>
+
+    <select id="checkAppointmentExists" resultMap="AppointmentRecordResult">
+        select id, schedule_id, customer_account_id, status
+        from appointment_record 
+        where schedule_id = #{scheduleId} and customer_account_id = #{customerAccountId}
+        and status in ('BOOKED', 'VISITED')
+        limit 1
+    </select>
+
+    <select id="generateAppointmentNo" resultType="String">
+        select concat('AP', date_format(now(), '%Y%m%d%H%i%s'), 
+               lpad(floor(rand() * 10000), 4, '0')) as appointment_no
+    </select>
+
+    <insert id="insertAppointmentRecord" parameterType="AppointmentRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into appointment_record(
+            <if test="appointmentNo != null and appointmentNo != ''">appointment_no,</if>
+            <if test="scheduleId != null">schedule_id,</if>
+            <if test="doctorId != null">doctor_id,</if>
+            <if test="departmentId != null">department_id,</if>
+            <if test="customerAccountId != null">customer_account_id,</if>
+            <if test="customerAccountName != null and customerAccountName != ''">customer_account_name,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="paymentStatus != null and paymentStatus != ''">payment_status,</if>
+            <if test="appointmentFee != null">appointment_fee,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="appointmentNo != null and appointmentNo != ''">#{appointmentNo},</if>
+            <if test="scheduleId != null">#{scheduleId},</if>
+            <if test="doctorId != null">#{doctorId},</if>
+            <if test="departmentId != null">#{departmentId},</if>
+            <if test="customerAccountId != null">#{customerAccountId},</if>
+            <if test="customerAccountName != null and customerAccountName != ''">#{customerAccountName},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="paymentStatus != null and paymentStatus != ''">#{paymentStatus},</if>
+            <if test="appointmentFee != null">#{appointmentFee},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateAppointmentRecord" parameterType="AppointmentRecord">
+        update appointment_record
+        <set>
+            <if test="appointmentNo != null and appointmentNo != ''">appointment_no = #{appointmentNo},</if>
+            <if test="scheduleId != null">schedule_id = #{scheduleId},</if>
+            <if test="doctorId != null">doctor_id = #{doctorId},</if>
+            <if test="departmentId != null">department_id = #{departmentId},</if>
+            <if test="customerAccountId != null">customer_account_id = #{customerAccountId},</if>
+            <if test="customerAccountName != null and customerAccountName != ''">customer_account_name = #{customerAccountName},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="paymentStatus != null and paymentStatus != ''">payment_status = #{paymentStatus},</if>
+            <if test="appointmentFee != null">appointment_fee = #{appointmentFee},</if>
+            <if test="cancelTime != null">cancel_time = #{cancelTime},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="visitTime != null">visit_time = #{visitTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="cancelAppointmentRecord">
+        update appointment_record 
+        set status = 'CANCELLED', 
+            cancel_time = sysdate(), 
+            cancel_reason = #{cancelReason},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <update id="updateAppointmentStatus">
+        update appointment_record 
+        set status = #{status},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <update id="updatePaymentStatus">
+        update appointment_record 
+        set payment_status = #{paymentStatus},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAppointmentRecordById" parameterType="Long">
+        delete from appointment_record where id = #{id}
+    </delete>
+
+    <delete id="deleteAppointmentRecordByIds" parameterType="Long">
+        delete from appointment_record where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

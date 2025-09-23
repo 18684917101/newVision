@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.CustomerAccountMapper">
+
+    <resultMap type="CustomerAccount" id="CustomerAccountResult">
+        <id     property="id"             column="id"               />
+        <result property="accountName"    column="account_name"     />
+        <result property="gender"         column="gender"           />
+        <result property="birthday"       column="birthday"         />
+        <result property="cardNo"         column="card_no"          />
+        <result property="idType"         column="id_type"          />
+        <result property="idNo"           column="id_no"            />
+        <result property="phoneNum"       column="phone_num"        />
+        <result property="avatar"         column="avatar"           />
+        <result property="wechatOpenid"   column="wechat_openid"    />
+        <result property="enabled"        column="enabled"          />
+        <result property="remark"         column="remark"           />
+        <result property="createBy"       column="create_by"        />
+        <result property="createTime"     column="create_time"      />
+        <result property="updateBy"       column="update_by"        />
+        <result property="updateTime"     column="update_time"      />
+    </resultMap>
+
+    <sql id="selectCustomerAccountVo">
+        select id, account_name, gender, birthday, card_no, id_type, id_no, phone_num, avatar, wechat_openid, enabled, remark, create_by, create_time, update_by, update_time
+        from customer_account
+    </sql>
+
+    <select id="selectCustomerAccountList" parameterType="CustomerAccount" resultMap="CustomerAccountResult">
+        <include refid="selectCustomerAccountVo"/>
+        where enabled = 1
+        <if test="id != null and id != 0">
+            AND id = #{id}
+        </if>
+        <if test="accountName != null and accountName != ''">
+            AND account_name like concat('%', #{accountName}, '%')
+        </if>
+        <if test="gender != null and gender != ''">
+            AND gender = #{gender}
+        </if>
+        <if test="cardNo != null and cardNo != ''">
+            AND card_no like concat('%', #{cardNo}, '%')
+        </if>
+        <if test="idType != null and idType != ''">
+            AND id_type = #{idType}
+        </if>
+        <if test="idNo != null and idNo != ''">
+            AND id_no like concat('%', #{idNo}, '%')
+        </if>
+        <if test="phoneNum != null and phoneNum != ''">
+            AND phone_num like concat('%', #{phoneNum}, '%')
+        </if>
+        <if test="enabled != null">
+            AND enabled = #{enabled}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
+            AND date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
+            AND date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectCustomerAccountById" parameterType="Long" resultMap="CustomerAccountResult">
+        <include refid="selectCustomerAccountVo"/>
+        where id = #{id} and enabled = 1
+    </select>
+
+    <select id="selectCustomerAccountByPhoneNum" parameterType="String" resultMap="CustomerAccountResult">
+        <include refid="selectCustomerAccountVo"/>
+        where phone_num = #{phoneNum} and enabled = 1 limit 1
+    </select>
+
+    <select id="selectCustomerAccountByWechatOpenid" parameterType="String" resultMap="CustomerAccountResult">
+        <include refid="selectCustomerAccountVo"/>
+        where wechat_openid = #{wechatOpenid} and enabled = 1 limit 1
+    </select>
+
+    <select id="selectCustomerAccountByCardNo" parameterType="String" resultMap="CustomerAccountResult">
+        <include refid="selectCustomerAccountVo"/>
+        where card_no = #{cardNo} and enabled = 1 limit 1
+    </select>
+
+    <select id="checkPhoneNumUnique" parameterType="String" resultMap="CustomerAccountResult">
+        select id, phone_num from customer_account where phone_num = #{phoneNum} and enabled = 1 limit 1
+    </select>
+
+    <select id="checkWechatOpenidUnique" parameterType="String" resultMap="CustomerAccountResult">
+        select id, wechat_openid from customer_account where wechat_openid = #{wechatOpenid} and enabled = 1 limit 1
+    </select>
+
+    <select id="checkIdNoUnique" resultMap="CustomerAccountResult">
+        select id, id_type, id_no from customer_account 
+        where id_type = #{idType} and id_no = #{idNo} and enabled = 1 limit 1
+    </select>
+
+    <select id="checkCardNoUnique" parameterType="String" resultMap="CustomerAccountResult">
+        select id, card_no from customer_account where card_no = #{cardNo} and enabled = 1 limit 1
+    </select>
+
+    <insert id="insertCustomerAccount" parameterType="CustomerAccount" useGeneratedKeys="true" keyProperty="id">
+        insert into customer_account(
+            <if test="accountName != null and accountName != ''">account_name,</if>
+            <if test="gender != null and gender != ''">gender,</if>
+            <if test="birthday != null">birthday,</if>
+            <if test="cardNo != null and cardNo != ''">card_no,</if>
+            <if test="idType != null and idType != ''">id_type,</if>
+            <if test="idNo != null and idNo != ''">id_no,</if>
+            <if test="phoneNum != null and phoneNum != ''">phone_num,</if>
+            <if test="avatar != null and avatar != ''">avatar,</if>
+            <if test="wechatOpenid != null and wechatOpenid != ''">wechat_openid,</if>
+            <if test="enabled != null">enabled,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        )values(
+            <if test="accountName != null and accountName != ''">#{accountName},</if>
+            <if test="gender != null and gender != ''">#{gender},</if>
+            <if test="birthday != null">#{birthday},</if>
+            <if test="cardNo != null and cardNo != ''">#{cardNo},</if>
+            <if test="idType != null and idType != ''">#{idType},</if>
+            <if test="idNo != null and idNo != ''">#{idNo},</if>
+            <if test="phoneNum != null and phoneNum != ''">#{phoneNum},</if>
+            <if test="avatar != null and avatar != ''">#{avatar},</if>
+            <if test="wechatOpenid != null and wechatOpenid != ''">#{wechatOpenid},</if>
+            <if test="enabled != null">#{enabled},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        )
+    </insert>
+
+    <update id="updateCustomerAccount" parameterType="CustomerAccount">
+        update customer_account
+        <set>
+            <if test="accountName != null and accountName != ''">account_name = #{accountName},</if>
+            <if test="gender != null and gender != ''">gender = #{gender},</if>
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="cardNo != null">card_no = #{cardNo},</if>
+            <if test="idType != null and idType != ''">id_type = #{idType},</if>
+            <if test="idNo != null">id_no = #{idNo},</if>
+            <if test="phoneNum != null">phone_num = #{phoneNum},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="wechatOpenid != null">wechat_openid = #{wechatOpenid},</if>
+            <if test="enabled != null">enabled = #{enabled},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCustomerAccountById" parameterType="Long">
+        update customer_account set enabled = 0 where id = #{id}
+    </delete>
+
+    <delete id="deleteCustomerAccountByIds" parameterType="Long">
+        update customer_account set enabled = 0 where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+</mapper>
