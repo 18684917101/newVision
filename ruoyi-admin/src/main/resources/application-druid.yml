@@ -6,9 +6,9 @@ spring:
         druid:
             # 主库数据源
             master:
-                url: jdbc:mysql://localhost:3306/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+                url: jdbc:mysql://rm-uf62m311y3411pfo8so.mysql.rds.aliyuncs.com/hospital_appointment?useSSL=false&useUnicode=yes&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
                 username: root
-                password: password
+                password: wjjh_root_2024
             # 从库数据源
             slave:
                 # 从数据源开关/默认关闭

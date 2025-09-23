@@ -49,6 +49,18 @@ public class SysDeptServiceImpl implements ISysDeptService
     }
 
     /**
+     * 查询所有部门数据（无数据权限限制，供小程序端使用）
+     * 
+     * @param dept 部门信息
+     * @return 部门信息集合
+     */
+    @Override
+    public List<SysDept> selectDeptListForClient(SysDept dept)
+    {
+        return deptMapper.selectDeptList(dept);
+    }
+
+    /**
      * 查询部门树结构信息
      * 
      * @param dept 部门信息

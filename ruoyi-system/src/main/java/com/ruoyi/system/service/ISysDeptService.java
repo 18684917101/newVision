@@ -20,6 +20,14 @@ public interface ISysDeptService
     public List<SysDept> selectDeptList(SysDept dept);
 
     /**
+     * 查询所有部门数据（无数据权限限制，供小程序端使用）
+     * 
+     * @param dept 部门信息
+     * @return 部门信息集合
+     */
+    public List<SysDept> selectDeptListForClient(SysDept dept);
+
+    /**
      * 查询部门树结构信息
      * 
      * @param dept 部门信息
