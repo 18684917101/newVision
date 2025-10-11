@@ -1,7 +1,7 @@
-# 项目相关配置
+# 项目相关配置（开发环境）
 ruoyi:
   # 名称
-  name: RuoYi
+  name: RuoYi-Dev
   # 版本
   version: 3.9.0
   # 版权年份
@@ -16,7 +16,7 @@ ruoyi:
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
-  port: 8080
+  port: 58080
   servlet:
     # 应用的访问路径
     context-path: /
@@ -51,8 +51,18 @@ spring:
   messages:
     # 国际化资源文件路径
     basename: i18n/messages
+  # 环境配置 - 本地启动环境选择
+  # 可选值: 
+  # - druid (开发环境，默认)
+  # - test (测试环境)  
+  # - prod (生产环境)
+  # 
+  # 使用方法：修改下面的 active 值来切换环境
+  # 开发: active: druid
+  # 测试: active: test  
+  # 生产: active: prod
   profiles:
-    active: druid
+    active: prod
   # 文件上传
   servlet:
     multipart:

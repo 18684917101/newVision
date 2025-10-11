@@ -115,7 +115,6 @@ public class SecurityConfig
                         antMatchers("/login", "/register", "/captchaImage").permitAll()
                         // 微信小程序端API，无需权限验证
                         .antMatchers("/c/**").permitAll()
-
                         // 静态资源，可匿名访问
                     .antMatchers(HttpMethod.GET, "/", "/*.html", "/**/*.html", "/**/*.css", "/**/*.js", "/profile/**").permitAll()
                     .antMatchers("/swagger-ui.html", "/swagger-resources/**", "/webjars/**", "/*/api-docs", "/druid/**").permitAll()

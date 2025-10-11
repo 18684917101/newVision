@@ -16,8 +16,9 @@ import com.ruoyi.common.core.domain.dto.WxCode2SessionResponse;
 import com.ruoyi.common.core.domain.entity.CustomerAccount;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.common.utils.sign.Base64;
 import com.ruoyi.client.service.WxMiniAppService;
+import com.ruoyi.client.service.ClientTokenService;
+import com.ruoyi.client.service.ClientLoginUser;
 import com.ruoyi.system.service.ICustomerAccountService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -39,6 +40,9 @@ public class ClientAuthController extends BaseController
 
     @Autowired
     private ICustomerAccountService customerAccountService;
+
+    @Autowired
+    private ClientTokenService clientTokenService;
 
     /**
      * 微信小程序登录
@@ -123,8 +127,9 @@ public class ClientAuthController extends BaseController
                 }
             }
 
-            // 5. 生成JWT token（这里简化处理，实际应该集成JWT）
-            String token = generateToken(openid, user.getId());
+            // 5. 生成JWT token（使用若依框架标准JWT机制）
+            ClientLoginUser clientLoginUser = new ClientLoginUser(user);
+            String token = clientTokenService.createToken(clientLoginUser);
 
             // 6. 构建响应
             WxLoginResponse response = new WxLoginResponse();
@@ -144,12 +149,4 @@ public class ClientAuthController extends BaseController
         }
     }
 
-    /**
-     * 生成简单的token（实际项目应该使用JWT）
-     */
-    private String generateToken(String openid, Long userId)
-    {
-        String payload = openid + ":" + userId + ":" + System.currentTimeMillis();
-        return Base64.encode(payload.getBytes());
-    }
 }

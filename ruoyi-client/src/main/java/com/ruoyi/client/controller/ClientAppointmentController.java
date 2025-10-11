@@ -9,6 +9,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+
+import com.ruoyi.client.service.ClientLoginUser;
+import com.ruoyi.client.service.EnterpriseWeChatNotificationService;
+import com.ruoyi.client.utils.ClientUserUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +57,9 @@ public class ClientAppointmentController extends BaseController
     @Autowired
     private ICustomerAccountService customerAccountService;
 
+    @Autowired
+    private EnterpriseWeChatNotificationService enterpriseWeChatNotificationService;
+
     /**
      * 获取我的预约记录列表
      */
@@ -62,7 +69,8 @@ public class ClientAppointmentController extends BaseController
     {
         try
         {
-            String currentOpenId = getCurrentUserOpenId();
+
+            String currentOpenId = ClientUserUtils.getCurrentOpenId();;
             if (currentOpenId == null)
             {
                 return error("请先进行微信授权登录");
@@ -145,12 +153,22 @@ public class ClientAppointmentController extends BaseController
     {
         try
         {
-            // TODO: 校验该就诊人是否属于当前登录用户
+
             appointmentRecord.setCreateBy(getCurrentUserOpenId());
             int result = appointmentRecordService.insertAppointmentRecord(appointmentRecord);
             if (result > 0)
             {
-                return success( appointmentRecord);
+                // 预约成功后发送企微机器人通知
+                try
+                {
+                    enterpriseWeChatNotificationService.sendAppointmentNotification(appointmentRecord);
+                }
+                catch (Exception e)
+                {
+                    log.warn("发送企微通知失败，但预约已成功创建，预约单号: {}, 错误: {}", 
+                        appointmentRecord.getAppointmentNo(), e.getMessage());
+                }
+                return success(appointmentRecord);
             }
             return error("预约失败");
         }
@@ -294,6 +312,8 @@ public class ClientAppointmentController extends BaseController
      */
     private String getCurrentUserOpenId()
     {
+
+
         // 这里需要实现微信授权登录后获取用户OpenID的逻辑
         // 可以从JWT token中解析，或从session中获取
         return "temp_openid"; // 临时返回，实际需要实现微信登录

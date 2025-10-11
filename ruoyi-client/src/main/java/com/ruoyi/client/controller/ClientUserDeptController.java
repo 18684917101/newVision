@@ -52,6 +52,14 @@ public class ClientUserDeptController extends BaseController
         return getDataTable(list);
     }
 
+    @GetMapping("/doc-list/all")
+    public TableDataInfo docList(SysUser user)
+    {
+        startPage();
+        List<SysUser> list = userService.selectAllocatedList(user);
+        return getDataTable(list);
+    }
+
     @ApiOperation("获取科室列表")
     @GetMapping("/list")
     public AjaxResult list(SysDept dept)

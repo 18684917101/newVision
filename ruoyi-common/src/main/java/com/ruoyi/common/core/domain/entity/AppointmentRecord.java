@@ -53,6 +53,7 @@ public class AppointmentRecord extends BaseEntity
     @Excel(name = "就诊人姓名")
     private String customerAccountName;
 
+
     /** 预约状态 */
     @Excel(name = "预约状态", readConverterExp = "BOOKED=已预约,CANCELLED=已取消,VISITED=已就诊,NO_SHOW=爽约")
     private String status;
@@ -88,9 +89,19 @@ public class AppointmentRecord extends BaseEntity
     @Excel(name = "预约结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date appointmentEndTime;
 
+    private String phoneNum;
+
     /** 诊室号 */
     @Excel(name = "诊室号")
     private String roomNo;
+
+    public String getPhoneNum() {
+        return phoneNum;
+    }
+
+    public void setPhoneNum(String phoneNum) {
+        this.phoneNum = phoneNum;
+    }
 
     public AppointmentRecord()
     {
