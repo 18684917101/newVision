@@ -1,0 +1,200 @@
+# 生产环境配置
+# 项目相关配置
+ruoyi:
+  # 名称
+  name: RuoYi-Production
+  # 版本
+  version: 3.9.0
+  # 版权年份
+  copyrightYear: 2025
+  # 文件路径
+  profile: /home/ruoyi/uploadPath
+  # 获取ip地址开关
+  addressEnabled: true
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+
+# 生产环境服务器配置
+server:
+  # 服务器的HTTP端口
+  port: 58080
+  servlet:
+    # 应用的访问路径
+    context-path:
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数
+    accept-count: 2000
+    threads:
+      # tomcat最大线程数
+      max: 1000
+      # Tomcat启动初始化的线程数
+      min-spare: 200
+
+# 日志配置
+logging:
+  level:
+    com.ruoyi: info
+    org.springframework: warn
+    root: warn
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 3
+    # 密码锁定时间（生产环境：30分钟）
+    lockTime: 30
+
+# Spring配置
+spring:
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 50MB
+      # 设置总上传的文件大小
+      max-request-size: 100MB
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关（生产环境关闭）
+      enabled: false
+  # redis 配置（生产环境）
+  redis:
+    # 地址
+    host: 119.29.84.237
+    # 端口，默认为6379
+    port: 6379
+    # 数据库索引
+    database: 0
+    # 密码（生产环境强密码）
+    password: gysets_2024
+    # 连接超时时间
+    timeout: 10s
+    lettuce:
+      pool:
+        # 连接池中的最小空闲连接
+        min-idle: 5
+        # 连接池中的最大空闲连接
+        max-idle: 20
+        # 连接池的最大数据库连接数
+        max-active: 50
+        # #连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-wait: -1ms
+
+# 数据源配置（生产环境）
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    druid:
+      # 主库数据源
+      master:
+        url: jdbc:mysql://119.29.84.237:3306/hospital_appointment?useSSL=true&useUnicode=yes&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+        username: hospital_appointment
+        password: jt8XbfwDA6R4ftp3
+      # 从库数据源
+      # 初始连接数
+      initialSize: 10
+      # 最小连接池数量
+      minIdle: 20
+      # 最大连接池数量
+      maxActive: 100
+      # 配置获取连接等待超时的时间
+      maxWait: 60000
+      # 配置连接超时时间
+      connectTimeout: 30000
+      # 配置网络超时时间
+      socketTimeout: 60000
+      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+      timeBetweenEvictionRunsMillis: 60000
+      # 配置一个连接在池中最小生存的时间，单位是毫秒
+      minEvictableIdleTimeMillis: 300000
+      # 配置一个连接在池中最大生存的时间，单位是毫秒
+      maxEvictableIdleTimeMillis: 900000
+      # 配置检测连接是否有效
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      webStatFilter: 
+        enabled: false
+      statViewServlet:
+        enabled: false
+        # 生产环境禁用druid监控页面
+        allow:
+        url-pattern: /druid/*
+        login-username: 
+        login-password: 
+      filter:
+        stat:
+          enabled: true
+          # 慢SQL记录
+          log-slow-sql: true
+          slow-sql-millis: 3000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: abcdefghijklmnopqrstuvwxyz
+  # 令牌有效期（一个月 = 30天 * 24小时 * 60分钟 = 43200分钟）
+  expireTime: 432000
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包别名
+  typeAliasesPackage: com.ruoyi.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+# Swagger配置
+swagger:
+  # 是否开启swagger（生产环境关闭）
+  enabled: false
+  # 请求前缀
+  pathMapping: /prod-api
+
+# 防盗链配置
+referer:
+  # 防盗链开关（生产环境开启）
+  enabled: false
+  # 允许的域名列表
+  allowed-domains: hospital.com,www.hospital.com,admin.hospital.com
+
+# 防止XSS攻击
+xss:
+  # 过滤开关（生产环境必须开启）
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*,/c/*
+
+# 微信小程序配置（生产环境）
+wx:
+  miniapp:
+    # 小程序appid
+    appid: wx13e2de96e48cbb92
+    # 小程序secret
+    secret: 6eaeea1315e7894e89e4a28129a574b9
+    # 微信API地址
+    api-url: https://api.weixin.qq.com

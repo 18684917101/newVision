@@ -89,12 +89,16 @@ public class AppointmentRecord extends BaseEntity
     @Excel(name = "预约结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     private Date appointmentEndTime;
 
+    /** 预约手机号 */
+    @Excel(name = "预约手机号")
     private String phoneNum;
 
     /** 诊室号 */
     @Excel(name = "诊室号")
     private String roomNo;
 
+    @Xss(message = "预约手机号不能包含脚本字符")
+    @Size(min = 0, max = 20, message = "预约手机号长度不能超过20个字符")
     public String getPhoneNum() {
         return phoneNum;
     }
@@ -367,6 +371,7 @@ public class AppointmentRecord extends BaseEntity
             .append("visitTime", getVisitTime())
             .append("appointmentStartTime", getAppointmentStartTime())
             .append("appointmentEndTime", getAppointmentEndTime())
+            .append("phoneNum", getPhoneNum())
             .append("roomNo", getRoomNo())
             .append("remark", getRemark())
             .append("createBy", getCreateBy())

@@ -22,6 +22,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="visitTime"              column="visit_time"               />
         <result property="appointmentStartTime"   column="appointment_start_time"   />
         <result property="appointmentEndTime"     column="appointment_end_time"     />
+        <result property="phoneNum"               column="phone_num"                />
         <result property="roomNo"                 column="room_no"                  />
         <result property="remark"                 column="remark"                   />
         <result property="createBy"               column="create_by"                />
@@ -33,7 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <sql id="selectAppointmentRecordVo">
         select ar.id, ar.appointment_no, ar.schedule_id, ar.doctor_id, ar.department_id, 
                ar.customer_account_id, ar.customer_account_name, ar.status, ar.payment_status,
-               ar.appointment_fee, ar.cancel_time, ar.cancel_reason, ar.visit_time, ar.remark,
+               ar.appointment_fee, ar.cancel_time, ar.cancel_reason, ar.visit_time, ar.phone_num, ar.remark,
                ar.create_by, ar.create_time, ar.update_by, ar.update_time,
                dss.start_time as appointment_start_time, dss.end_time as appointment_end_time,
                dss.doctor_name, dss.department_name, dss.room_no
@@ -138,6 +139,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="departmentId != null">department_id,</if>
             <if test="customerAccountId != null">customer_account_id,</if>
             <if test="customerAccountName != null and customerAccountName != ''">customer_account_name,</if>
+            <if test="phoneNum != null and phoneNum != ''">phone_num,</if>
             <if test="status != null and status != ''">status,</if>
             <if test="paymentStatus != null and paymentStatus != ''">payment_status,</if>
             <if test="appointmentFee != null">appointment_fee,</if>
@@ -151,6 +153,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="departmentId != null">#{departmentId},</if>
             <if test="customerAccountId != null">#{customerAccountId},</if>
             <if test="customerAccountName != null and customerAccountName != ''">#{customerAccountName},</if>
+            <if test="phoneNum != null and phoneNum != ''">#{phoneNum},</if>
             <if test="status != null and status != ''">#{status},</if>
             <if test="paymentStatus != null and paymentStatus != ''">#{paymentStatus},</if>
             <if test="appointmentFee != null">#{appointmentFee},</if>
@@ -169,6 +172,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="departmentId != null">department_id = #{departmentId},</if>
             <if test="customerAccountId != null">customer_account_id = #{customerAccountId},</if>
             <if test="customerAccountName != null and customerAccountName != ''">customer_account_name = #{customerAccountName},</if>
+            <if test="phoneNum != null and phoneNum != ''">phone_num = #{phoneNum},</if>
             <if test="status != null and status != ''">status = #{status},</if>
             <if test="paymentStatus != null and paymentStatus != ''">payment_status = #{paymentStatus},</if>
             <if test="appointmentFee != null">appointment_fee = #{appointmentFee},</if>
