@@ -92,6 +92,10 @@ public class SysUser extends BaseEntity
     /** 角色ID */
     private Long roleId;
 
+    /** 岗位名称（多个岗位用逗号分隔） */
+    @Excel(name = "岗位名称")
+    private String postNames;
+
     public SysUser()
     {
 
@@ -308,6 +312,16 @@ public class SysUser extends BaseEntity
     public void setRoleId(Long roleId)
     {
         this.roleId = roleId;
+    }
+
+    public String getPostNames()
+    {
+        return postNames;
+    }
+
+    public void setPostNames(String postNames)
+    {
+        this.postNames = postNames;
     }
 
     @Override
